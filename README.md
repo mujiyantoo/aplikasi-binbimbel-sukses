@@ -1,54 +1,73 @@
 # Integrated Bimbel Management System
 
-A comprehensive web-based management system for tutoring centers (Bimbel), built with Next.js 14, Prisma, and Shadcn/UI.
+A management system for tutoring centres, built with Next.js (App Router), Prisma and shadcn/ui.
+One place for admissions, classes, schedules, grading, staff attendance, tuition invoices and the
+reports that management asks for.
 
 ## Modules
 
-- **Kesiswaan**: Student Registration (PSB) & Database.
-- **Akademik**: Class Management, Scheduling, Grading.
-- **Kepegawaian**: Employee Data & Attendance.
-- **Keuangan**: Tuition & Invoice Management.
-- **Laporan**: Centralized Reporting (PDF Export).
+- **Kesiswaan** — new-student registration (PSB) and the student database.
+- **Akademik** — classes, schedules and grading.
+- **Kepegawaian** — staff records and attendance.
+- **Keuangan** — tuition and invoice management.
+- **Laporan** — centralised reporting with PDF export.
 
-## Prerequisites
+## Roles
 
-- Node.js 18+
-- SQLite (for local dev) or PostgreSQL (for production)
+`ADMIN`, `PIMPINAN`, `AKADEMIK`, `KESISWAAN`, `KEUANGAN`, `AKUNTANSI`, `HRD`, `GURU`, `SISWA`,
+`ORANG_TUA` — defined in the Prisma schema as a string field for SQLite compatibility.
 
-## Getting Started
+## Tech stack
 
-1. **Install Dependencies**
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Database | PostgreSQL via Prisma (SQLite works for local development) |
+| UI | shadcn/ui + Tailwind CSS 4 |
+| Auth | NextAuth (credentials) with middleware-protected routes |
 
-    ```bash
-    npm install
-    ```
+## Getting started
 
-2. **Environment Setup**
-    Copy `.env.example` to `.env` (create one if not exists):
+```bash
+npm install
+cp .env.example .env    # or create .env with the variables below
+npx prisma db push      # create the tables
+npx prisma generate
+npm run dev             # http://localhost:3000
+```
 
-    ```env
-    DATABASE_URL="file:./dev.db"
-    AUTH_SECRET="your-secret-key" # Generate one: openssl rand -base64 32
-    ```
+`.env`:
 
-3. **Database Setup**
+```env
+DATABASE_URL="file:./dev.db"        # or a PostgreSQL URL
+DIRECT_URL="postgresql://..."       # only needed for PostgreSQL
+AUTH_SECRET="generate with: openssl rand -base64 32"
+```
 
-    ```bash
-    npx prisma db push
-    npx prisma generate
-    npx ts-node prisma/seed.ts # (Optional) Seed initial data
-    ```
+Optional seed: `npx ts-node prisma/seed.ts`.
 
-4. **Run Development Server**
+## Data model
 
-    ```bash
-    npm run dev
-    ```
+```
+User        Account  Session  VerificationToken      (NextAuth)
+Student     Class    Schedule  Grade  Attendance     (academic data)
+```
 
-    Open `http://localhost:3000`.
+## Project structure
+
+```
+app/
+  actions/       server actions: akademik, attendance, dashboard, grading, student
+  api/auth/      NextAuth route handler
+  dashboard/     akademik, kesiswaan, kepegawaian, keuangan, laporan
+components/      shadcn/ui components and app widgets
+prisma/          schema.prisma and seed script
+lib/             auth, prisma client, helpers
+middleware.ts    route protection
+```
 
 ## Deployment
 
-See `deployment_guide.md` for instructions on Vercel or VPS deployment.
-
-*Last Updated for Deployment: 2026-02-05*
+Deploy on Vercel with a PostgreSQL database (Neon, Supabase or Railway). Set `DATABASE_URL`,
+`DIRECT_URL` and `AUTH_SECRET` in the project environment, then run `npx prisma db push` against
+the production database.
